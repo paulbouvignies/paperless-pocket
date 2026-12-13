@@ -1,8 +1,8 @@
 # Complete example: Paperless-ngx with this UI in front of it.
 # Copy .env.example to .env, fill it in, then: docker compose up -d
 services:
-  paperless-ui:
-    image: ghcr.io/paulbouvignies/paperless-ui:latest
+  paperless-pocket:
+    image: ghcr.io/paulbouvignies/paperless-pocket:latest
     restart: unless-stopped
     depends_on:
       - paperless
@@ -29,7 +29,7 @@ services:
     volumes:
       - data:/usr/src/paperless/data
       - media:/usr/src/paperless/media
-    # No published port: Paperless-ngx is only reachable through paperless-ui.
+    # No published port: Paperless-ngx is only reachable through paperless-pocket.
 
   broker:
     image: redis:8-alpine

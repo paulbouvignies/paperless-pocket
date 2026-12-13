@@ -21,8 +21,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       # Tests run against the real image, so nginx and its security headers are covered.
-      - run: docker build -t paperless-ui:ci .
-      - run: docker network create ci && docker run -d --name ui --network ci -p 127.0.0.1:8080:80 paperless-ui:ci
+      - run: docker build -t paperless-pocket:ci .
+      - run: docker network create ci && docker run -d --name ui --network ci -p 127.0.0.1:8080:80 paperless-pocket:ci
       - run: curl --retry 10 --retry-connrefused --retry-all-errors --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:8080/
       - run: npm test
         env:

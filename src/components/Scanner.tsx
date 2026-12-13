@@ -104,7 +104,7 @@ async function buildPdf(pages: ScanPage[]) {
     const h = (p.height / p.width) * w;
     pdf.addPage([w, h]).drawImage(jpg, { x: 0, y: 0, width: w, height: h });
   }
-  pdf.setCreator("paperless-ui");
+  pdf.setCreator("paperless-pocket");
   return new Blob([await pdf.save()], { type: "application/pdf" });
 }
 

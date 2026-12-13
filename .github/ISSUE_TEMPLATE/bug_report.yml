@@ -21,7 +21,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: paperless-ui 0.1.0, Paperless-ngx 2.20.10
+      placeholder: paperless-pocket 0.1.0, Paperless-ngx 2.20.10
     validations:
       required: true
   - type: input

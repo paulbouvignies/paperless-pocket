@@ -1,4 +1,4 @@
-# paperless-ui
+# Paperless Pocket
 
 A fast, mobile-friendly web interface for [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx).
 
@@ -50,8 +50,8 @@ Paperless-ngx 2.20.10; other versions are untested.
 Add this service to your Paperless-ngx `docker-compose.yml`:
 
 ```yaml
-  paperless-ui:
-    image: ghcr.io/paulbouvignies/paperless-ui:latest
+  paperless-pocket:
+    image: ghcr.io/paulbouvignies/paperless-pocket:latest
     restart: unless-stopped
     environment:
       PAPERLESS_UPSTREAM: webserver:8000 # name and port of your Paperless-ngx service
@@ -59,7 +59,7 @@ Add this service to your Paperless-ngx `docker-compose.yml`:
       - "127.0.0.1:8080:80"
 ```
 
-Run `docker compose up -d paperless-ui`, open <http://localhost:8080> and sign in with your Paperless-ngx account.
+Run `docker compose up -d paperless-pocket`, open <http://localhost:8080> and sign in with your Paperless-ngx account.
 
 The address you use must be allowed by Paperless-ngx: set `PAPERLESS_URL` (or `PAPERLESS_ALLOWED_HOSTS`) to match it.
 
@@ -69,7 +69,7 @@ The address you use must be allowed by Paperless-ngx: set `PAPERLESS_URL` (or `P
 
 ### Behind a reverse proxy
 
-Point your domain at port 80 of the `paperless-ui` container. It forwards `/api/` and `/share/` to Paperless-ngx,
+Point your domain at port 80 of the `paperless-pocket` container. It forwards `/api/` and `/share/` to Paperless-ngx,
 so mobile apps that use the API, and existing share links, keep working on the same domain. Paperless-ngx itself
 no longer needs to be exposed.
 
@@ -81,10 +81,10 @@ Use HTTPS: browsers only allow app installation and offline mode on HTTPS or `lo
 ```yaml
     labels:
       - traefik.enable=true
-      - traefik.http.routers.paperless-ui.rule=Host(`paperless.example.com`)
-      - traefik.http.routers.paperless-ui.entrypoints=websecure
-      - traefik.http.routers.paperless-ui.tls.certresolver=letsencrypt
-      - traefik.http.services.paperless-ui.loadbalancer.server.port=80
+      - traefik.http.routers.paperless-pocket.rule=Host(`paperless.example.com`)
+      - traefik.http.routers.paperless-pocket.entrypoints=websecure
+      - traefik.http.routers.paperless-pocket.tls.certresolver=letsencrypt
+      - traefik.http.services.paperless-pocket.loadbalancer.server.port=80
 ```
 
 Remove the router for the same domain from your Paperless-ngx service.
