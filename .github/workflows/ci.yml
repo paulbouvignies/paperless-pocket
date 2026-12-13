@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      # Tests run against the real image, so nginx and its security headers are covered.
+      - run: docker build -t paperless-ui:ci .
+      - run: docker network create ci && docker run -d --name ui --network ci -p 127.0.0.1:8080:80 paperless-ui:ci
+      - run: curl --retry 10 --retry-connrefused --retry-all-errors --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:8080/
+      - run: npm test
+        env:
+          BASE_URL: http://127.0.0.1:8080
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

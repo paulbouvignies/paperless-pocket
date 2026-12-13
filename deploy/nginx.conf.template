@@ -1,0 +1,73 @@
+# Serves the app and proxies Paperless-ngx, which only needs to be reachable on the
+# Docker network. The nginx image replaces the ${PAPERLESS_...} variables at startup.
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # Large PDF uploads
+    client_max_body_size 200m;
+
+    # Docker's internal DNS: follows IP changes when Paperless restarts.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $paperless http://${PAPERLESS_UPSTREAM};
+
+    # API, used by this app and by any other Paperless client on the same domain
+    location /api/ {
+        proxy_pass $paperless;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        # Token authentication only: no browser session reaches Paperless.
+        proxy_set_header Cookie "";
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+    }
+
+    # Public share links: Paperless returns the file itself. It is served from the same
+    # origin as the app, so scripts in a shared file must never run.
+    location /share/ {
+        proxy_pass $paperless;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_set_header Cookie "";
+        add_header Content-Security-Policy "script-src 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
+    # The service worker must always be revalidated.
+    location = /sw.js {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # Hashed build files: long cache.
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+
+        # pdf.js worker (.mjs): missing from nginx's MIME types, and a module worker
+        # requires a JavaScript type.
+        location ~ \.mjs$ {
+            types { }
+            default_type text/javascript;
+            include /etc/nginx/snippets/security-headers.conf;
+            add_header Cache-Control "public, max-age=31536000, immutable";
+            try_files $uri =404;
+        }
+    }
+
+    # The app itself. /accounts/login/?sharelink_... also lands here: the app then shows
+    # the "link expired / not found" page.
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache";
+        sub_filter 'name="paperless-admin-url" content=""' 'name="paperless-admin-url" content="${PAPERLESS_ADMIN_URL}"';
+        try_files $uri /index.html;
+    }
+}

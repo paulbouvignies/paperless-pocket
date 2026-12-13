@@ -1,0 +1,43 @@
+# Complete example: Paperless-ngx with this UI in front of it.
+# Copy .env.example to .env, fill it in, then: docker compose up -d
+services:
+  paperless-ui:
+    image: ghcr.io/paulbouvignies/paperless-ui:latest
+    restart: unless-stopped
+    depends_on:
+      - paperless
+    environment:
+      PAPERLESS_UPSTREAM: paperless:8000
+      # Public URL of the classic UI, if you expose it. Empty hides the button.
+      PAPERLESS_ADMIN_URL: ""
+    ports:
+      # Local access only. Put an HTTPS reverse proxy in front for anything else.
+      - "127.0.0.1:8080:80"
+
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:2.20.10
+    restart: unless-stopped
+    depends_on:
+      - broker
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_URL: ${PAPERLESS_URL}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?set it in .env}
+      PAPERLESS_ADMIN_USER: ${PAPERLESS_ADMIN_USER}
+      PAPERLESS_ADMIN_PASSWORD: ${PAPERLESS_ADMIN_PASSWORD:?set it in .env}
+      PAPERLESS_OCR_LANGUAGE: eng
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+    # No published port: Paperless-ngx is only reachable through paperless-ui.
+
+  broker:
+    image: redis:8-alpine
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+
+volumes:
+  data:
+  media:
+  redis:
