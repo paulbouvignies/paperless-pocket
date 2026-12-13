@@ -27,7 +27,7 @@
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.7.0",
     "typescript": "5.6.3",
-    "vite": "6.4.6"
+    "vite": "8.4.2"
   },
   "description": "Unofficial, mobile-friendly web UI for Paperless-ngx",
   "license": "MIT"
