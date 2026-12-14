@@ -1,44 +1,55 @@
+<div align="center">
+
+<img src="public/icon.svg" width="72" alt="">
+
 # Paperless Pocket
 
-A fast, mobile-friendly web interface for [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx).
+**A fast, mobile-friendly web interface for [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx).**<br>
+Search, scan and sort your documents from any device, even offline.
 
-> **Beta, unofficial project.** It is not affiliated with or endorsed by the Paperless-ngx team.
-> Available in English, French, German and Spanish. The screenshots show the French interface.
+[![MIT license](https://img.shields.io/badge/license-MIT-24453a)](LICENSE)
+![Paperless-ngx 2.20](https://img.shields.io/badge/Paperless--ngx-2.20-24453a)
+![React 18](https://img.shields.io/badge/React_18-TypeScript-24453a)
 
-![Home page](docs/home-light.png)
+[Features](#features) · [Install](#install) · [Configure](#configuration) · [Security](#security-and-privacy) · [Contribute](#development)
 
-| Documents, dark theme | Document |
-| --- | --- |
-| ![Documents](docs/documents-dark.png) | ![Document](docs/document-light.png) |
+</div>
 
-![Settings](docs/settings-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview-light.png" alt="Home page on a computer, and an electricity bill open on a phone">
+</picture>
 
-<p>
-  <img src="docs/mobile-home.png" alt="Home page on a phone" width="260" />
-  <img src="docs/mobile-document.png" alt="Document on a phone" width="260" />
-</p>
+Paperless Pocket runs next to your Paperless-ngx and only uses its REST API. Your documents and database stay where they are: you can stop using this interface at any time without migrating anything.
 
-All documents in these screenshots are fictional.
+> [!NOTE]
+> Beta, unofficial project. It is not affiliated with or endorsed by the Paperless-ngx team.
 
 ## Features
 
-- Full-text search that also matches the beginning of words, with highlights, live suggestions, filters by tag, correspondent, type, path and date, saved views.
-- Inbox triage: check the suggestions, fix the metadata, mark as done, move to the next document.
-- Multi-page scanner: the live camera outlines the page and takes the photo by itself. Pages are straightened, cleaned of shadows and sent as a single PDF.
-- Page editor: rotate, reorder, remove or split pages, merge documents. Originals go to the trash, never lost.
-- Undo after moving to the trash, marking as done or editing in bulk.
-- Installable app (PWA) with an offline copy of all your documents. Changes to titles, dates, tags and other fields
-  made offline are sent later. If a field also changed in Paperless-ngx, the app asks which version to keep.
-- Receives files shared from other apps, on Android and desktop Chrome.
-- PDF viewer that shows every page at screen width, with zoom and full screen.
-- Import tracking: what is being processed, what failed and why.
-- Two-factor sign-in with an authenticator app.
-- Share links, notes, custom fields, bulk editing, trash with restore.
-- Four languages, chosen from your browser settings or by hand.
-- Settings page: light or dark theme, main colour (logo and tab icon included), app name, home page sections, default layout.
+- **Find**: full-text search that also matches the beginning of words, with highlights, live suggestions, filters and saved views.
+- **Scan**: the live camera outlines the page and takes the photo by itself. Pages are straightened, cleaned of shadows and sent as a single PDF.
+- **Sort the inbox**: check the suggestions, fix the details, mark as done, move to the next document.
+- **Edit pages**: rotate, reorder, remove or split pages, merge documents. Originals go to the trash.
+- **Work offline**: installable app with a copy of all your documents. Changes to titles, dates, tags and other fields are sent later. If a field also changed in Paperless-ngx, the app asks which version to keep.
+- **Undo**: after moving to the trash, marking as done or editing in bulk.
+- **Follow imports**: what is being processed, what failed and why.
+- **Share**: create share links, and receive files from other apps on Android and desktop Chrome.
+- **Make it yours**: light or dark theme, main color, app name, home page sections. In English, French, German and Spanish.
 
-It only uses the Paperless-ngx REST API. Your documents and database stay in Paperless-ngx, and you can
-stop using this interface at any time without migrating anything.
+It also has a PDF viewer with zoom and full screen, notes, custom fields, bulk editing, a trash with restore, and two-factor sign-in.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mobile-dark.png">
+  <img src="docs/images/mobile-light.png" alt="On a phone: home page, scanner outlining a page, document list and settings">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/document-dark.png">
+  <img src="docs/images/document-light.png" alt="Electricity bill on a computer, with its date, correspondent, type and tags">
+</picture>
+
+<sub>Screenshots made with fictional documents.</sub>
 
 ## Install
 

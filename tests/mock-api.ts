@@ -109,15 +109,24 @@ export interface DemoFile {
   thumb: Buffer;
 }
 
-interface MockOptions {
-  loggedIn?: boolean;
-  /** Better-looking files, used for the screenshots (see demo-docs.ts). */
-  files?: Map<number, DemoFile>;
+/** Replaces the French names below, in the same order. */
+export interface DemoNames {
+  tags: string[];
+  correspondents: string[];
+  types: string[];
+  titles: string[];
 }
 
-export async function mockApi(page: Page, { loggedIn = true, files }: MockOptions = {}): Promise<MockState> {
-  const docs = makeDocs();
-  const state: MockState = { docs, trash: [], tags: tags.map((t) => ({ ...t })), writes: [], unknown: [], tasks: makeTasks(), down: false };
+interface MockOptions {
+  loggedIn?: boolean;
+  /** Better-looking files and English names, used for the screenshots (see demo-docs.ts). */
+  files?: Map<number, DemoFile>;
+  names?: DemoNames;
+}
+
+export async function mockApi(page: Page, { loggedIn = true, files, names }: MockOptions = {}): Promise<MockState> {
+  const docs = makeDocs().map((d, i) => (names ? { ...d, title: names.titles[i] } : d));
+  const state: MockState = { docs, trash: [], tags: tags.map((t, i) => ({ ...t, name: names?.tags[i] ?? t.name })), writes: [], unknown: [], tasks: makeTasks(), down: false };
   if (loggedIn) await page.addInitScript((t) => localStorage.setItem("paperless-token", t), TOKEN);
 
   await page.route(/^https?:\/\/[^/]+\/api\//, async (route) => {
@@ -152,8 +161,8 @@ export async function mockApi(page: Page, { loggedIn = true, files }: MockOption
       return json(tag, 201);
     }
     if (path === "/api/tags/") return list(state.tags.map((t) => ({ ...t, document_count: state.docs.filter((d) => d.tags.includes(t.id)).length })));
-    if (path === "/api/correspondents/") return list(correspondents.map((name, i) => ({ id: i + 1, name, document_count: count("correspondent", i + 1) })));
-    if (path === "/api/document_types/") return list(types.map((name, i) => ({ id: i + 1, name, document_count: count("document_type", i + 1) })));
+    if (path === "/api/correspondents/") return list((names?.correspondents ?? correspondents).map((name, i) => ({ id: i + 1, name, document_count: count("correspondent", i + 1) })));
+    if (path === "/api/document_types/") return list((names?.types ?? types).map((name, i) => ({ id: i + 1, name, document_count: count("document_type", i + 1) })));
     if (["/api/storage_paths/", "/api/custom_fields/", "/api/saved_views/"].includes(path)) return list([]);
     if (path === "/api/statistics/")
       return json({
