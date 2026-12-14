@@ -3106,6 +3106,197 @@ a,
   border: 3px solid #fff;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }
+.crop-loupe {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
+  background-color: #111113;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.crop-loupe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#fff, #fff) center / 18px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) center / 1.5px 18px no-repeat;
+  mix-blend-mode: difference;
+}
+.crop-note {
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  color: #fff;
+  font-size: 13px;
+}
+
+/* ============ Scanner : caméra en direct ============ */
+.live {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.live-head,
+.live-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+.live-foot {
+  padding: 16px 24px 20px;
+}
+.live-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+button.live-btn {
+  background: rgb(255 255 255 / 0.14);
+}
+.live-btn[aria-pressed="true"] {
+  background: #fff;
+  color: #111;
+}
+.live-pill {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.live-pill.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.live-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.live-view video,
+.live-view svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.live-quad {
+  fill: color-mix(in srgb, var(--accent) 28%, transparent);
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.live-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.65);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.live-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: live-flash 0.3s ease-out;
+}
+@keyframes live-flash {
+  from {
+    opacity: 0.8;
+  }
+}
+.live-failed {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+/* The ring fills while the page is held still. */
+.live-shutter {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #111;
+  background:
+    radial-gradient(circle, #fff 29px, #000 30px 32px, transparent 33px),
+    conic-gradient(var(--accent) calc(var(--p) * 360deg), rgb(255 255 255 / 0.55) 0);
+}
+.live-shutter:disabled {
+  opacity: 0.6;
+}
+.live-done {
+  position: relative;
+  width: 44px;
+  height: 56px;
+  border-radius: 8px;
+  border: 2px solid #fff;
+  background: #333;
+  color: #fff;
+}
+.live-done img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.live-done span {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: #fff;
+  color: #111;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.live-done svg {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  padding: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+}
 .crop-foot {
   display: flex;
   flex-wrap: wrap;

@@ -20,9 +20,11 @@ export interface Prefs {
   homeHidden: HomeSection[];
   /** Download every document for offline reading. */
   offline: boolean;
+  /** The scanner takes the photo by itself once the page is still. */
+  scanAuto: boolean;
 }
 
-const DEFAULTS: Prefs = { lang: "auto", theme: "system", accent: null, appName: "", docsView: "grid", homeHidden: [], offline: true };
+const DEFAULTS: Prefs = { lang: "auto", theme: "system", accent: null, appName: "", docsView: "grid", homeHidden: [], offline: true, scanAuto: true };
 const KEY = "prefs";
 
 function load(): Prefs {
@@ -40,6 +42,7 @@ function load(): Prefs {
       docsView: p.docsView === "list" ? "list" : "grid",
       homeHidden: Array.isArray(p.homeHidden) ? p.homeHidden.filter((s) => HOME_SECTIONS.includes(s)) : [],
       offline: p.offline !== false,
+      scanAuto: p.scanAuto !== false,
     };
   } catch {
     return DEFAULTS;

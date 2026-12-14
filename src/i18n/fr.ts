@@ -404,6 +404,23 @@ export const fr = {
   "In Paperless": "Dans Paperless",
   "Keep the Paperless version": "Garder celle de Paperless",
   "Keep my change": "Garder la mienne",
+  "Camera": "Caméra",
+  "Close the camera": "Fermer la caméra",
+  "Automatic": "Automatique",
+  "Manual": "Manuel",
+  "Torch": "Lampe",
+  "Take the photo": "Prendre la photo",
+  "Done ({n} page)|Done ({n} pages)": "Terminé ({n} page)|Terminé ({n} pages)",
+  "Place the page in the frame": "Placez la page dans le cadre",
+  "Move closer": "Rapprochez-vous",
+  "Show the whole page": "Montrez toute la page",
+  "Hold still…": "Ne bougez plus…",
+  "Page found": "Page détectée",
+  "Next page, or done": "Page suivante, ou terminez",
+  "The camera is not available. Allow it in the browser settings, or use the camera app.": "La caméra n'est pas disponible. Autorisez-la dans les réglages du navigateur, ou utilisez l'appareil photo.",
+  "Use the camera app": "Utiliser l'appareil photo",
+  "Detect": "Détecter",
+  "No page found. Place the corners by hand.": "Aucune page trouvée. Placez les coins à la main.",
 };
 
 export type Key = keyof typeof fr;

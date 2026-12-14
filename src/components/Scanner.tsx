@@ -4,8 +4,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Camera, Crop, ImagePlus, RotateCw, Send, Trash2, X } from "lucide-react";
-import { cleanPaper, detectPage, outputSize, warp, type Quad } from "../scan";
+import { cleanPaper, detectPage, outputSize, refineQuad, warp, type Quad } from "../scan";
 import { CropEditor } from "./CropEditor";
+import { hasLiveCamera, LiveCamera } from "./LiveCamera";
 import { Spinner, useToast } from "./ui";
 import { useOffline } from "./Offline";
 import { locale, t } from "../i18n";
@@ -47,15 +48,19 @@ function draw(img: HTMLImageElement, maxSide: number) {
   canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
   canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height); // l'orientation EXIF est appliquée par le navigateur
   return { canvas, ctx, data: () => ctx.getImageData(0, 0, canvas.width, canvas.height) };
 }
 
-/** Cherche les coins de la feuille sur une version réduite de la photo. */
-async function findPage(src: Blob) {
-  const { data } = draw(await loadImage(src), 400);
-  const px = data();
-  return detectPage(px.data, px.width, px.height);
+/** Cherche la feuille sur une version réduite, puis ajuste ses bords sur une version plus grande. */
+async function findPage(src: Blob, hint: Quad | null = null) {
+  const img = await loadImage(src);
+  const small = draw(img, 320).data();
+  const quad = detectPage(small.data, small.width, small.height)?.quad ?? hint;
+  if (!quad) return null;
+  const large = draw(img, 1200).data();
+  return refineQuad(large.data, large.width, large.height, quad);
 }
 
 /** Recadre et redresse, tourne (quarts de tour) et filtre une image, renvoie un JPEG. */
@@ -128,6 +133,7 @@ export function Scanner({ onClose, onUpload }: { onClose: () => void; onUpload: 
   const [busy, setBusy] = useState<string | null>(null);
   const [cropping, setCropping] = useState<number | null>(null);
   const [preview, setPreview] = useState<ScanPage | null>(null);
+  const [live, setLive] = useState(hasLiveCamera);
 
   // Libère les images à la fermeture.
   const pagesRef = useRef(pages);
@@ -147,7 +153,7 @@ export function Scanner({ onClose, onUpload }: { onClose: () => void; onUpload: 
     return { id, blob, url: URL.createObjectURL(blob), width, height };
   }
 
-  async function add(files: FileList | null) {
+  async function add(files: ArrayLike<Blob> | null, hint: Quad | null = null) {
     if (!files?.length) return;
     setBusy(t("Preparing pages…"));
     try {
@@ -155,7 +161,7 @@ export function Scanner({ onClose, onUpload }: { onClose: () => void; onUpload: 
       for (const f of Array.from(files)) {
         if (!f.type.startsWith("image/")) continue;
         const id = nextId++;
-        originals.current.set(id, { src: f, rotate: 0, quad: await findPage(f) });
+        originals.current.set(id, { src: f, rotate: 0, quad: await findPage(f, hint) });
         added.push(await render(id, mode));
       }
       setPages((p) => [...p, ...added]);
@@ -288,7 +294,7 @@ export function Scanner({ onClose, onUpload }: { onClose: () => void; onUpload: 
               </div>
             </div>
           ))}
-          <button className="scan-add" onClick={() => camera.current?.click()} disabled={!!busy}>
+          <button className="scan-add" onClick={() => (hasLiveCamera() ? setLive(true) : camera.current?.click())} disabled={!!busy}>
             <Camera size={26} />
             <span>{pages.length ? t("Next page") : t("Take the first page")}</span>
           </button>
@@ -311,13 +317,26 @@ export function Scanner({ onClose, onUpload }: { onClose: () => void; onUpload: 
         </button>
       </footer>
 
-      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-      <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { setLive(false); add(e.target.files && Array.from(e.target.files)); e.target.value = ""; }} />
+      <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={(e) => { setLive(false); add(e.target.files && Array.from(e.target.files)); e.target.value = ""; }} />
+
+      {live && (
+        <LiveCamera
+          count={pages.length}
+          last={pages[pages.length - 1]?.url}
+          busy={!!busy}
+          onPhoto={(photo, quad) => add([photo], quad)}
+          onGallery={() => gallery.current?.click()}
+          onNative={() => camera.current?.click()}
+          onClose={() => setLive(false)}
+        />
+      )}
 
       {cropping !== null && (
         <CropEditor
           src={originals.current.get(cropping)!.src}
           quad={originals.current.get(cropping)!.quad}
+          detect={() => findPage(originals.current.get(cropping)!.src)}
           onApply={(q) => crop(cropping, q)}
           onClose={() => setCropping(null)}
         />

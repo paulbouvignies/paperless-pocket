@@ -24,7 +24,7 @@ All documents in these screenshots are fictional.
 
 - Full-text search that also matches the beginning of words, with highlights, live suggestions, filters by tag, correspondent, type, path and date, saved views.
 - Inbox triage: check the suggestions, fix the metadata, mark as done, move to the next document.
-- Multi-page scanner: the page is detected, straightened and cleaned of shadows, then sent as a single PDF.
+- Multi-page scanner: the live camera outlines the page and takes the photo by itself. Pages are straightened, cleaned of shadows and sent as a single PDF.
 - Page editor: rotate, reorder, remove or split pages, merge documents. Originals go to the trash, never lost.
 - Undo after moving to the trash, marking as done or editing in bulk.
 - Installable app (PWA) with an offline copy of all your documents. Changes to titles, dates, tags and other fields

@@ -239,3 +239,107 @@ test("scanner finds the page, straightens it, and lets the user adjust it", asyn
   await page.getByRole("button", { name: "Appliquer" }).click();
   await expect.poll(async () => (await look()).w).toBe(1200);
 });
+
+/** Fake phone camera: a wooden table with an optional page, drawn by the test. */
+async function fakeCamera(page: Page) {
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (q) => (q === "(pointer: coarse)" ? ({ matches: true } as MediaQueryList) : real(q));
+    const c = Object.assign(document.createElement("canvas"), { width: 1500, height: 2000 });
+    const x = c.getContext("2d")!;
+    const scene = { corners: null as null | number[][], ink: "#222" };
+    const paint = () => {
+      x.fillStyle = "#8a6a48";
+      x.fillRect(0, 0, 1500, 2000);
+      if (scene.corners) {
+        x.fillStyle = "#f3f1ec";
+        x.beginPath();
+        for (const [a, b] of scene.corners) x.lineTo(a, b);
+        x.fill();
+        x.fillStyle = scene.ink;
+        for (let i = 0; i < 9; i++) x.fillRect(520, 600 + i * 90, 460, 18);
+      }
+    };
+    setInterval(paint, 50);
+    Object.assign(window, { scene });
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: {
+        getUserMedia: async () => {
+          if ((window as unknown as { refuse?: boolean }).refuse) throw new DOMException("no", "NotAllowedError");
+          paint();
+          return c.captureStream(20);
+        },
+      },
+    });
+  });
+}
+const show = (page: Page, corners: number[][] | null) =>
+  page.evaluate((c) => {
+    (window as unknown as { scene: { corners: unknown } }).scene.corners = c;
+  }, corners);
+async function openScanner(page: Page, isMobile: boolean) {
+  if (isMobile) {
+    await page.getByRole("button", { name: "Importer" }).click();
+    await page.getByRole("button", { name: /Scanner un document/ }).click();
+  } else await page.getByRole("button", { name: "Scanner un document" }).click();
+}
+
+test("live camera outlines the page and takes the photos by itself", async ({ page, isMobile }) => {
+  await mockApi(page);
+  await fakeCamera(page);
+  await page.goto("/");
+  await openScanner(page, isMobile);
+  const camera = page.getByRole("dialog", { name: "Caméra" });
+  await expect(camera.getByRole("status")).toHaveText("Placez la page dans le cadre");
+
+  // A page cut by the photo is outlined, but never taken automatically.
+  await show(page, [[300, 900], [1200, 900], [1200, 2000], [300, 2000]]);
+  await expect(camera.getByRole("status")).toHaveText("Montrez toute la page");
+  await expect(camera.locator(".live-quad")).toBeVisible();
+
+  await show(page, [[330, 400], [1150, 440], [1200, 1620], [260, 1560]]);
+  await expect(camera.getByRole("button", { name: "Terminé (1 page)" })).toBeVisible();
+  // The same page is not taken twice.
+  await expect(camera.getByRole("status")).toHaveText("Page suivante, ou terminez");
+  await page.waitForTimeout(1500);
+  await expect(camera.getByRole("button", { name: "Terminé (1 page)" })).toBeVisible();
+
+  await show(page, null);
+  await expect(camera.getByRole("status")).toHaveText("Placez la page dans le cadre");
+  await camera.getByRole("button", { name: "Automatique" }).click();
+  await show(page, [[300, 420], [1180, 400], [1190, 1600], [290, 1640]]);
+  await expect(camera.getByRole("status")).toHaveText("Page détectée");
+  await camera.getByRole("button", { name: "Prendre la photo" }).click();
+  await camera.getByRole("button", { name: "Terminé (2 pages)" }).click();
+  await expect(camera).toHaveCount(0);
+
+  const thumbs = page.locator(".scan-thumb img");
+  await expect(thumbs).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    const r = await thumbs.nth(i).evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const c = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+      const x = c.getContext("2d")!;
+      x.drawImage(img, 0, 0);
+      const at = (u: number, v: number) => x.getImageData(u * c.width, v * c.height, 1, 1).data[0];
+      return { ratio: c.height / c.width, corners: [at(0.01, 0.01), at(0.99, 0.01), at(0.99, 0.99), at(0.01, 0.99)] };
+    });
+    expect(r.ratio).toBeGreaterThan(1.2);
+    expect(r.ratio).toBeLessThan(1.45);
+    for (const v of r.corners) expect(v).toBeGreaterThan(225); // paper up to the corners, no table left
+  }
+});
+
+test("scanner offers the camera app when the live camera is refused", async ({ page, isMobile }) => {
+  await mockApi(page);
+  await fakeCamera(page);
+  await page.addInitScript(() => Object.assign(window, { refuse: true }));
+  await page.goto("/");
+  await openScanner(page, isMobile);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Utiliser l'appareil photo" }).click();
+  await chooser;
+  await page.getByRole("button", { name: "Fermer la caméra" }).click();
+  await expect(page.getByRole("button", { name: /Prendre la 1re page/ })).toBeVisible();
+});
