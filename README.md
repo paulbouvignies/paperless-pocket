@@ -15,10 +15,7 @@ Search, scan and sort your documents from any device, even offline.
 
 </div>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img src="docs/images/overview-light.png" alt="Home page on a computer, and an electricity bill open on a phone">
-</picture>
+<img src="docs/images/overview-light.png" alt="Home page on a computer, and an electricity bill open on a phone">
 
 Paperless Pocket runs next to your Paperless-ngx and only uses its REST API. Your documents and database stay where they are: you can stop using this interface at any time without migrating anything.
 
@@ -39,15 +36,9 @@ Paperless Pocket runs next to your Paperless-ngx and only uses its REST API. You
 
 It also has a PDF viewer with zoom and full screen, notes, custom fields, bulk editing, a trash with restore, and two-factor sign-in.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mobile-dark.png">
-  <img src="docs/images/mobile-light.png" alt="On a phone: home page, scanner outlining a page, document list and settings">
-</picture>
+<img src="docs/images/mobile-light.png" alt="On a phone: home page, scanner outlining a page, document list and settings">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/document-dark.png">
-  <img src="docs/images/document-light.png" alt="Electricity bill on a computer, with its date, correspondent, type and tags">
-</picture>
+<img src="docs/images/document-light.png" alt="Electricity bill on a computer, with its date, correspondent, type and tags">
 
 <sub>Screenshots made with fictional documents.</sub>
 

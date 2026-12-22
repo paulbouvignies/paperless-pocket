@@ -1,5 +1,5 @@
 // README images, from fictional data only: npm run screenshots
-// Each image exists in a light and a dark version. The app is captured first,
+// The README only uses the light theme; add "dark" to the loop below for dark versions. The app is captured first,
 // then the captures are laid out on a plain background, in window and phone frames.
 import { devices, expect, test, type Browser } from "@playwright/test";
 import { demoNames, renderDemoDocs } from "./demo-docs";
@@ -110,7 +110,7 @@ const img = (cls: string, src: string, left: number, top: number, width: number)
   `<img class="${cls}" src="${src}" style="left:${left}px;top:${top}px;width:${width}px">`;
 
 const PHONE: [number, number] = [390, 844];
-for (const scheme of ["light", "dark"] as const) {
+for (const scheme of ["light"] as const) {
   test(`overview ${scheme}`, async ({ browser }) => {
     const files = await renderDemoDocs(browser);
     const desktop = await capture(browser, files, scheme, { path: "/", ready: ".thumb img", size: [1320, 826] });
